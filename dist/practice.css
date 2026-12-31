@@ -6,6 +6,7 @@
 .practice-heading{justify-content:space-between;flex-wrap:wrap;margin:1.4rem 0 .85rem}
 .practice-heading h2,.practice-panel h2{margin:.15rem 0}
 .practice-panel,.prayer-card,.fast-times>div{border:1px solid #a68dc34d;border-radius:20px;background:var(--card-bg,#fff);padding:1.25rem;margin:1rem 0}
+[data-p-calendar]{scroll-margin-top:90px}
 [data-theme=dark] .practice-panel,[data-theme=dark] .prayer-card,[data-theme=dark] .fast-times>div,[data-theme=dark] .practice-button,[data-theme=dark] .practice-tabs a{background:#292236;color:#f0e9fa;border-color:#554567}
 .practice-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
 .prayer-card{margin:0;padding:1rem;min-width:0}

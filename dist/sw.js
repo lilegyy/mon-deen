@@ -1,7 +1,7 @@
-const VERSION = 'mon-deen-v8';
+const VERSION = 'mon-deen-v9';
 const BASE = new URL('./', self.location.href).href;
 const ASSETS = [
-  './', 'index.html', 'style.css', 'app.js?v=8', 'content.js', 'names.js', 'arabic.js', 'curriculum.js', 'dalail.js', 'reading.js', 'letter-audio.js', 'articulation.js', 'arabic-workshop.js', 'modules.css', 'workshop.css', 'manifest.json', 'practice-core.js', 'practice-store.js', 'practice.js', 'practice.css',
+  './', 'index.html', 'style.css', 'app.js?v=8', 'content.js', 'names.js', 'arabic.js', 'curriculum.js', 'dalail.js', 'reading.js', 'letter-audio.js', 'articulation.js', 'arabic-workshop.js', 'modules.css', 'workshop.css', 'manifest.json', 'practice-core.js', 'practice-store.js', 'practice.js?v=9', 'practice.css?v=9',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/apple-touch-icon.png',
   'assets/fonts/fonts.css', 'assets/fonts/dm-0.woff2', 'assets/fonts/dm-1.woff2',
   'assets/fonts/dm-2.woff2', 'assets/fonts/dm-3.woff2', 'assets/fonts/NotoNaskhArabic.ttf'
