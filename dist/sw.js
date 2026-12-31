@@ -1,13 +1,13 @@
-const VERSION = 'mon-deen-v7';
+const VERSION = 'mon-deen-v8';
 const BASE = new URL('./', self.location.href).href;
 const ASSETS = [
-  './', 'index.html', 'style.css', 'app.js', 'content.js', 'names.js', 'arabic.js', 'curriculum.js', 'dalail.js', 'reading.js', 'letter-audio.js', 'articulation.js', 'arabic-workshop.js', 'modules.css', 'workshop.css', 'manifest.json', 'practice-core.js', 'practice-store.js', 'practice.js', 'practice.css',
+  './', 'index.html', 'style.css', 'app.js?v=8', 'content.js', 'names.js', 'arabic.js', 'curriculum.js', 'dalail.js', 'reading.js', 'letter-audio.js', 'articulation.js', 'arabic-workshop.js', 'modules.css', 'workshop.css', 'manifest.json', 'practice-core.js', 'practice-store.js', 'practice.js', 'practice.css',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/apple-touch-icon.png',
   'assets/fonts/fonts.css', 'assets/fonts/dm-0.woff2', 'assets/fonts/dm-1.woff2',
   'assets/fonts/dm-2.woff2', 'assets/fonts/dm-3.woff2', 'assets/fonts/NotoNaskhArabic.ttf'
 ].map(path => new URL(path, BASE).href);
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(ASSETS)));
+  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(Promise.all([
@@ -19,8 +19,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match(new URL('index.html', BASE).href)));
+    event.respondWith(fetch(request).catch(() => caches.open(VERSION).then(cache => cache.match(new URL('index.html', BASE).href))));
     return;
   }
-  if (ASSETS.includes(request.url)) event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
+  if (ASSETS.includes(request.url)) event.respondWith(caches.open(VERSION).then(cache => cache.match(request)).then(cached => cached || fetch(request)));
 });

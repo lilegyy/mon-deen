@@ -22,7 +22,7 @@ w.HTMLMediaElement.prototype.play = function(){playing.push(this.src);Object.def
 w.print = () => {};
 const previous = {version:1,completed:{intention:true},bookmarks:{priere:true},quiz:{intention:1},cards:{'intention-0':{rating:'known',due:1000}},notes:{intention:'Note conservée'},names:{'name-1':true},school:'all',lastLesson:'intention'};
 w.localStorage.setItem('mon-deen-progress-v1', JSON.stringify(previous));
-for (const script of d.querySelectorAll('script[src]')) w.eval(fs.readFileSync(path.join(dist,script.getAttribute('src')), 'utf8'));
+for (const script of d.querySelectorAll('script[src]')) w.eval(fs.readFileSync(path.join(dist,script.getAttribute('src').split('?')[0]), 'utf8'));
 const click = selector => {const el=d.querySelector(selector);assert.ok(el,selector);el.click();};
 const change = (selector,value) => {const el=d.querySelector(selector);assert.ok(el,selector);el.value=String(value);el.dispatchEvent(new w.Event('change',{bubbles:true}));};
 const nav = async route => {w.location.hash=route;await new Promise(resolve=>w.setTimeout(resolve,0));};

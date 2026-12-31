@@ -326,6 +326,19 @@
   }
   window.addEventListener('online', updateNetwork); window.addEventListener('offline', updateNetwork);
   if ('serviceWorker' in navigator && ['http:', 'https:'].includes(location.protocol)) {
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) { hadController = true; return; }
+      if (document.querySelector('#update-notice')) return;
+      const notice = document.createElement('aside');
+      notice.id = 'update-notice';
+      notice.className = 'callout';
+      notice.style.cssText = 'margin:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';
+      notice.setAttribute('role','status');
+      notice.innerHTML = '<span>Une nouvelle version de Mon Deen est prête.</span><button class="btn btn-primary" type="button">Actualiser la page</button>';
+      notice.querySelector('button').addEventListener('click', () => location.reload());
+      document.querySelector('.topbar')?.after(notice);
+    });
     navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => { offlineReady = true; updateNetwork(); }).catch(() => { offlineReady = false; updateNetwork(); });
   }
   updateNetwork();
