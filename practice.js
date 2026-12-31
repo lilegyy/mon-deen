@@ -27,12 +27,12 @@
       const owed=db.prayers.filter(p=>s.records[d+'/'+p]==='owed').length;
       const fast=s.fasts[d];
       const level=kind==='prayer'?count:(fast==='done'?5:0);
-      const entry=`<a href="${link(kind,d)}" class="practice-day level-${level} ${d===k?'chosen':''} ${owed&&kind==='prayer'?'has-owed':''}" title="${esc(dateLabel(d))} · ${kind==='prayer'?count+'/5':fast==='done'?'Jeûné':'Non coché'}" aria-label="${esc(dateLabel(d))}"><span>${Number(d.slice(8))}</span></a>`;
+      const entry=`<a href="${link(kind,d)}" data-p-date="${d}" class="practice-day level-${level} ${d===k?'chosen':''} ${owed&&kind==='prayer'?'has-owed':''}" title="${esc(dateLabel(d))} · ${kind==='prayer'?count+'/5':fast==='done'?'Jeûné':'Non coché'}" ${d===k?'aria-current="date"':''} aria-label="${esc(dateLabel(d))}"><span>${Number(d.slice(8))}</span></a>`;
       entries.push(entry);
       if(annual){const m=d.slice(0,7);(months[m]??=[]).push(entry);}
     }
     const offset=annual?0:(new Date(start+'T12:00:00Z').getUTCDay()+6)%7;
-    return `<section class="practice-panel"><div class="practice-heading"><h2>${annual?year:monthLabel(k)}</h2><div class="practice-actions"><a class="practice-button" href="${link(kind,previous)}" aria-label="Période précédente">‹</a><a class="practice-button" href="${link(kind,next)}" aria-label="Période suivante">›</a><button class="practice-button" data-p-action="year">${annual?'Mois':'Année'}</button></div></div>
+    return `<section class="practice-panel" data-p-calendar><div class="practice-heading"><h2>${annual?year:monthLabel(k)}</h2><div class="practice-actions"><a class="practice-button" data-p-period="${previous}" href="${link(kind,previous)}" aria-label="Période précédente">‹</a><a class="practice-button" data-p-period="${next}" href="${link(kind,next)}" aria-label="Période suivante">›</a><button class="practice-button" data-p-action="year">${annual?'Mois':'Année'}</button></div></div>
       ${annual?`<div class="year-months">${Object.entries(months).map(([m,days])=>`<div><h3>${monthLabel(m+'-01')}</h3><div class="practice-calendar mini-calendar">${days.join('')}</div></div>`).join('')}</div>`:`<div class="practice-calendar">${['L','M','M','J','V','S','D'].map(x=>`<span class="weekday">${x}</span>`).join('')+'<span></span>'.repeat(offset)}${entries.join('')}</div>`}
       <p class="practice-muted">Vert · ${kind==='prayer'?'prières validées, de 1 à 5':'jeûne noté comme effectué'} · ${kind==='prayer'?'Point orange · rattrapage restant':'Les cases restent modifiables.'}</p></section>`;
   }
@@ -70,12 +70,12 @@
        <div class="prayer-controls"><label><input type="checkbox" data-p-check="${p.id}" ${checked?'checked':''}> Accomplie</label>
        <select aria-label="Statut de ${p.name}" data-p-status="${p.id}"><option value="pending" ${status==='pending'?'selected':''} ${['owed','repaid'].includes(status)||phase==='Temps écoulé'?'disabled':''}>À suivre</option><option value="done" ${status==='done'?'selected':''}>Accomplie</option><option value="owed" ${status==='owed'?'selected':''}>À rattraper</option><option value="repaid" ${status==='repaid'?'selected':''}>Rattrapée</option><option value="exempt" ${status==='exempt'?'selected':''}>Exemptée</option></select></div></article>`;
     }).join('');
-    return `<div class="practice-heading"><div><span class="eyebrow">${schoolNames[s.settings.school]} · ${esc(zone)}</span><h2>${dateLabel(k)}</h2><span class="practice-muted">Position ${s.settings.lat.toFixed(2)}°, ${s.settings.lon.toFixed(2)}°</span></div><a class="practice-button" href="#practiceSettings">Modifier les réglages</a></div>
+    return `${calendar(k,'prayer',s,yearView)}<div class="practice-heading"><div><span class="eyebrow">${schoolNames[s.settings.school]} · ${esc(zone)}</span><h2>${dateLabel(k)}</h2><span class="practice-muted">Position ${s.settings.lat.toFixed(2)}°, ${s.settings.lon.toFixed(2)}°</span></div><a class="practice-button" href="#practiceSettings">Modifier les réglages</a></div>
       <div class="practice-cards">${cards}</div>
       <p class="practice-muted">Ouvre une prière pour voir ses limites. Le dernier tiers de la nuit commence à <b>${fmt(t.third,zone)}</b> et le milieu à <b>${fmt(t.midnight,zone)}</b>. Ces repères vont du coucher au Fajr suivant. Les heures après minuit sont celles du lendemain.</p>
       ${k===today(s)&&now<t.nightEnd?`<p><a class="practice-button" href="${link('prayer',c.addDays(k,-1))}">Voir Isha de la veille</a></p>`:''}
       ${t.estimated.length?' <p class="practice-warning">Certains crépuscules sont estimés par fraction de nuit. Vérifie le calendrier de ta mosquée.</p>':''}
-      ${timeline(t,k,zone)}${calendar(k,'prayer',s,yearView)}
+      ${timeline(t,k,zone)}
       <section class="practice-panel"><div class="practice-heading"><h2>Rattrapages</h2><span class="practice-pill">${debts.length} restant(s)</span></div>
       <p class="practice-muted">Depuis ta première ouverture du suivi, les prières non cochées dont le temps est terminé sont ajoutées ici. Vérifie les jours concernés et indique les exemptions si nécessaire. Une prière rattrapée reste marquée à sa date d’origine.</p>
       ${debts.length?debts.slice(0,limit).map(([key])=>{const [d,p]=key.split('/');return `<div class="debt-row"><a href="${link('prayer',d)}">${names[p]} · ${dateLabel(d)}</a><button class="practice-button" data-p-repay="${key}">Marquer rattrapée</button></div>`;}).join(''):'<p>Aucun rattrapage enregistré.</p>'}
@@ -87,13 +87,12 @@
     const upcoming=[];
     for(let i=0;i<30;i++) {const d=c.addDays(today(s),i), tag=c.fastTags(d,offset); if(tag.length) upcoming.push([d,tag.join(' · ')]);}
     const status=s.fasts[k]||'';
-    return `<div class="practice-heading"><div><span class="eyebrow">${h.day}/${h.month}/${h.year} · Calendrier hégirien estimé</span><h2>${dateLabel(k)}</h2></div><a class="practice-button" href="#practiceSettings">Réglages</a></div>
+    return `${calendar(k,'fasting',s,yearView)}<div class="practice-heading"><div><span class="eyebrow">${h.day}/${h.month}/${h.year} · Calendrier hégirien estimé</span><h2>${dateLabel(k)}</h2></div><a class="practice-button" href="#practiceSettings">Réglages</a></div>
       <div class="fast-times"><div><span>Arrêt prudent du repas</span><strong>${fmt(t.fast,z)}</strong><small>Repère à ${s.settings.params.fast}° avant l’aube</small></div><div><span>Rupture du jeûne</span><strong>${fmt(t.sunset,z)}</strong><small>Coucher du soleil</small></div></div>
       ${t.estimated.includes('fast')?' <p class="practice-warning">Aube estimée en fraction de nuit. Vérifie l’heure locale auprès de ta mosquée.</p>':''}
       <p class="practice-muted">Le jeûne commence à l’aube véritable. Le repère prudent peut être antérieur. Les dates hégiriennes varient selon l’observation locale.</p>
       <section class="practice-panel"><h2>Suivi du jour</h2><p>${tags.length?tags.join(' · '):'Aucun jour particulier indiqué.'}</p>
       <label>État <select data-p-fast><option value="" ${!status?'selected':''}>Non renseigné</option><option value="planned" ${status==='planned'?'selected':''}>Prévu</option><option value="done" ${status==='done'?'selected':''}>Effectué</option><option value="notDone" ${status==='notDone'?'selected':''}>Non effectué</option></select></label></section>
-      ${calendar(k,'fasting',s,yearView)}
       <section class="practice-panel"><h2>Repères des 30 prochains jours</h2><p class="practice-muted">Les jeûnes surérogatoires sont facultatifs. Des dispenses existent. Les jours interdits sont signalés.</p>
       <button class="practice-button" data-p-action="reminders">${s.reminders?'Désactiver les notifications':'Activer les notifications quand Mon Deen est ouvert'}</button>
       ${upcoming.map(([d,tag])=>`<div class="debt-row"><a href="${link('fasting',d)}">${dateLabel(d)}</a><span>${esc(tag)}</span></div>`).join('')}
@@ -178,6 +177,34 @@
     const msg=document.querySelector('#practice-message');if(msg&&ok)msg.textContent='Réglages enregistrés.';
   });
   document.addEventListener('click',e=>{
+    const dateLink=e.target.closest('a[data-p-date],a[data-p-period]');
+    if(dateLink && !e.defaultPrevented && e.button===0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      const date=dateLink.dataset.pDate||dateLink.dataset.pPeriod;
+      if(!c.validDate(date) || !state)return;
+      const calendarEl=dateLink.closest('[data-p-calendar]');
+      const zoom=yearView && Boolean(dateLink.dataset.pDate);
+      const anchor=dateLink.dataset.pDate&&!zoom?dateLink:calendarEl;
+      const before=anchor.getBoundingClientRect().top;
+      selected=date;
+      if(zoom)yearView=false;
+      history.replaceState(history.state,'',link(route,date));
+      draw();
+      const calendar=document.querySelector('[data-p-calendar]');
+      if(zoom) {
+        calendar?.scrollIntoView({behavior:'smooth',block:'start'});
+        calendar?.querySelector('[aria-current="date"]')?.focus({preventScroll:true});
+      } else {
+        const afterAnchor=dateLink.dataset.pDate
+          ? calendar?.querySelector('[data-p-date="'+date+'"]') : calendar;
+        if(afterAnchor) {
+          const delta=afterAnchor.getBoundingClientRect().top-before;
+          if(delta)window.scrollBy({top:delta,behavior:'instant'});
+          if(dateLink.dataset.pDate)afterAnchor.focus({preventScroll:true});
+        }
+      }
+      return;
+    }
     const el=e.target.closest('[data-p-action],[data-p-repay]');if(!el||!el.closest('#practice-root'))return;
     if(el.dataset.pRepay){const key=el.dataset.pRepay;update(s=>{if(s.records[key]==='owed')s.records[key]='repaid';});return;}
     const action=el.dataset.pAction;
