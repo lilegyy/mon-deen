@@ -79,11 +79,11 @@
   function setActive(route) {
     const navRoute = route === 'lesson' ? (window.DEEN_READING.ids.includes(location.hash.split('/')[1]) ? 'reading' : 'learn') : route;
     document.querySelectorAll('a[data-nav]').forEach(a => {
-      const active = a.dataset.nav === navRoute;
+      const active = a.dataset.nav === navRoute || (a.closest('.mobile-nav') && a.dataset.nav==='prayer' && ['fasting','practiceSettings'].includes(route));
       a.classList.toggle('active', active);
       if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    const labels = { home: 'Mon espace', learn: 'Mon parcours', lesson: 'Mon parcours', names: 'Les 99 noms', arabic: 'L’atelier d’écriture', reading: 'Lire le Coran', cards: 'Mes révisions', progress: 'Ma progression', sources: 'Sources & repères' };
+    const labels = { home: 'Mon espace', learn: 'Mon parcours', lesson: 'Mon parcours', names: 'Les 99 noms', arabic: 'L’atelier d’écriture', reading: 'Lire le Coran', cards: 'Mes révisions', progress: 'Ma progression', sources: 'Sources & repères', prayer:'Mes prières', fasting:'Mon jeûne', practiceSettings:'Réglages des horaires' };
     const breadcrumb = document.querySelector('#breadcrumb');
     if (breadcrumb) breadcrumb.textContent = labels[route] || labels.home;
     document.title = `${labels[route] || labels.home} · Mon Deen`;
@@ -99,6 +99,7 @@
       <section class="hero"><div class="hero-copy"><span class="eyebrow">${done() === lessons.length ? 'CONTINUER À CULTIVER SON SAVOIR' : 'TON PARCOURS COMMENCE ICI'}</span><h2>${done() === lessons.length ? 'Les bases se cultivent chaque jour.' : 'Un peu de savoir.<br>Chaque jour.'}</h2><p>${done() ? `Tu as étudié ${done()} leçon${done() > 1 ? 's' : ''}. Continue avec « ${esc(resume.title)} ».` : 'Prends quelques minutes pour découvrir les fondements de l’islam et leur place dans ton quotidien.'}</p><a class="btn btn-primary" href="#lesson/${esc(resume.id)}">${done() || state.lastLesson ? 'Reprendre mon parcours' : 'Commencer mon parcours'}${arrow}</a><span class="hero-caption">${lessons.length} leçons · Bases & approfondissement · Sources accessibles</span></div><div class="hero-art" aria-hidden="true"><div class="arch arch-outer"><div class="arch arch-inner"><div class="art-sun"></div><div class="art-book">${svg.book}</div><div class="art-line"></div><span>COMPRENDRE<br>ET GRANDIR</span></div></div><div class="art-spark spark-one">✧</div><div class="art-spark spark-two">✦</div></div></section>
       <section class="stats-grid" aria-label="Ton activité"><div class="stat"><span class="stat-label">Leçons étudiées</span><strong>${done()}<small> / ${lessons.length}</small></strong><div class="progress-bar" role="progressbar" aria-label="Leçons étudiées" aria-valuenow="${done()}" aria-valuemin="0" aria-valuemax="${lessons.length}"><i style="width:${percent()}%"></i></div></div><div class="stat"><span class="stat-label">Cartes à revoir</span><strong>${dueCards().length}<small> cartes</small></strong><a class="text-link" href="#cards">Un moment pour réviser ${arrow}</a></div><div class="stat"><span class="stat-label">Ton intention</span><strong class="stat-words">Comprendre.<br>Mettre en pratique.</strong><span class="muted small">La progression suit ton apprentissage.</span></div></section>
       <div class="arabic-home-links"><a href="#arabic"><span class="eyebrow">ÉCRIRE</span><h2>Le geste et les formes</h2><p>Lettres liées, mots et noms d’Allah à repasser.</p><span>Ouvrir l’atelier →</span></a><a href="#reading"><span class="eyebrow">LIRE LE CORAN</span><h2>Des lettres aux versets</h2><p>14 étapes, sons, exercices et récitations audio.</p><span>Commencer la lecture →</span></a></div>
+      <div class="arabic-home-links"><a href="#prayer"><span class="eyebrow">PRIÈRES</span><h2>Les temps de la journée</h2><p>Horaires, frise et journal de rattrapage.</p><span>Ouvrir mes prières →</span></a><a href="#fasting"><span class="eyebrow">JEÛNE</span><h2>Mes repères de jeûne</h2><p>Aube, coucher du soleil et calendrier des jours particuliers.</p><span>Ouvrir mon calendrier →</span></a></div>
       <section><div class="section-heading"><div><span class="eyebrow">POSER LES FONDATIONS</span><h2>Les premiers pas</h2></div><a class="text-link" href="#learn">Tout le parcours ${arrow}</a></div><div class="lesson-grid">${[lessons[0],lessons[1],lessons[5],lessons[6],lessons[7],lessons[8]].map(l=>lessonCard(l,lessons.indexOf(l))).join('')}</div></section>
       <aside class="callout home-callout"><span class="callout-symbol">${svg.book}</span><div><span class="eyebrow">NOUVELLE LECTURE GUIDÉE</span><h3>Les Dalā’il al-Khayrāt, expliqués</h3><p>Découvre le recueil, le sens des salawāt, l’organisation des parties et les différents avis à son sujet.</p></div><a class="text-link" href="#lesson/dalail-al-khayrat">Comprendre le contenu ${arrow}</a></aside>
       <aside class="callout home-callout"><span class="callout-symbol">${svg.leaf}</span><div><h3>Apprendre avec des repères</h3><p>Chaque leçon est une synthèse pédagogique accompagnée de références. Tu peux retrouver les textes sources et distinguer l’explication du texte cité.</p></div><a class="text-link" href="#sources">Notre approche ${arrow}</a></aside>`;
@@ -187,6 +188,12 @@
     setActive(route);
     if (route === 'cards' && resetDeck) buildDeck();
     const views = { home, learn, cards, progress, sources, names, arabic, reading };
+    if (['prayer','fasting','practiceSettings'].includes(route)) {
+      main.innerHTML = window.DEEN_PRACTICE.shell(route);
+      window.DEEN_PRACTICE.mount(route, parts[1]);
+      if (focus) { window.scrollTo(0,0); main.focus({preventScroll:true}); }
+      return;
+    }
     main.innerHTML = route === 'lesson' ? lesson(parts[1]) : (views[route] || home)();
     if (route === 'arabic' || route === 'reading') window.DEEN_WORKSHOP.mount(() => render({focus:false}));
     if (focus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
@@ -207,8 +214,11 @@
     if (!dialog.open) dialog.showModal();
     input.focus();
   }
-  function exportProgress() {
-    const blob = new Blob([JSON.stringify({ app: 'mon-deen', exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json' });
+  async function exportProgress() {
+    let practice;
+    try { if (window.indexedDB) practice = await window.DEEN_PRACTICE_STORE.read(); }
+    catch { toast('Impossible de lire le journal des pratiques. Réessaie avant de sauvegarder.'); return; }
+    const blob = new Blob([JSON.stringify({ app: 'mon-deen', exportedAt: new Date().toISOString(), ...state, ...(practice ? {practice} : {}) }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = `mon-deen-progression-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -285,8 +295,10 @@
     if (e.target.id !== 'import-file') return;
     const file = e.target.files?.[0]; if (!file) return;
     try {
-      if (file.size > 1000000) throw new Error('Ce fichier est trop volumineux. Choisis une sauvegarde Mon Deen de moins de 1 Mo.');
-      const imported = sanitize(JSON.parse(await file.text()), true);
+      if (file.size > 20000000) throw new Error('Ce fichier est trop volumineux.');
+      const raw = JSON.parse(await file.text());
+      const imported = sanitize(raw, true);
+      if (raw.practice) await window.DEEN_PRACTICE_STORE.merge(raw.practice);
       for (const key of ['completed', 'bookmarks', 'quiz', 'cards', 'notes', 'names']) state[key] = { ...state[key], ...imported[key] };
       if (imported.lastLesson) state.lastLesson = imported.lastLesson;
       state.school = imported.school;

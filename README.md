@@ -6,6 +6,16 @@ Version du 31 octobre 2026 : carnet personnel en français pour découvrir les b
 
 ## Dans l’application
 
+### Prières et jeûne
+
+Les rubriques **Mes prières** et **Mon jeûne** proposent des horaires solaires, une frise, des calendriers mensuels et annuels et un suivi des rattrapages. Les réglages permettent de choisir une école et d’ajuster séparément les angles de Fajr, de l’arrêt prudent du repas, de Isha et de la fin de Isha, ainsi que l’ombre de Asr, les décalages et le fuseau. Le lieu initial est Paris. Vérifie-le avant de commencer.
+
+Le préréglage hanafite utilise 15° pour le début de Fajr et 18° pour le repère prudent du jeûne. La fin de Fajr est le lever du soleil. Les autres préréglages sont des conventions modifiables. Les temps de nécessité sont présentés avec les limites ordinaires lorsque le modèle les distingue. Les calculs et les repères de préférence restent approximatifs. Consulte une mosquée locale pour les avis et les exceptions. À haute latitude, les crépuscules peuvent être limités à une fraction de nuit. En l’absence de lever ou de coucher, certains horaires restent indisponibles.
+
+Le journal démarre à la première ouverture de **Mes prières**. Les prières non renseignées après leur limite calculée deviennent des rattrapages à vérifier. Il est possible de les marquer accomplies, rattrapées ou exemptées. Les validations restent associées à leur date d’origine. Le journal est enregistré dans IndexedDB, séparément du cache hors connexion. La sauvegarde JSON de **Ma progression** inclut ce journal et sa restauration fusionne les entrées en conservant les entrées locales existantes. La conservation durable peut être demandée dans les réglages. Le navigateur peut néanmoins effacer les données du site. Exporte régulièrement une copie hors du navigateur.
+
+Les jours de jeûne sont calculés à partir du calendrier islamique civil avec une correction réglable de deux jours. Vérifie les dates auprès de ta communauté. Les notifications facultatives fonctionnent lorsque Mon Deen est ouvert et si le navigateur les autorise. Elles ne sont pas garanties en arrière-plan.
+
 - Vingt-sept leçons sourcées : fondements, noms d’Allah, pratique, écoles, salafiyya, Dalā’il al-Khayrāt et lecture de l’arabe.
 - Atelier de 99 noms avec sens français, translittération et suivi.
 - Atelier d’écriture : 28 lettres, modèles isolés / début / milieu / fin, 10 mots vocalisés et les noms d’Allah à repasser. Annuler un trait, effacer, cacher le modèle et imprimer une fiche.
