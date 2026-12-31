@@ -14,7 +14,7 @@ Le préréglage hanafite utilise 15° pour le début de Fajr et 18° pour le rep
 
 Le journal démarre à la première ouverture de **Mes prières**. Les prières non renseignées après leur limite calculée deviennent des rattrapages à vérifier. Il est possible de les marquer accomplies, rattrapées ou exemptées. Les validations restent associées à leur date d’origine. Le journal est enregistré dans IndexedDB, séparément du cache hors connexion. La sauvegarde JSON de **Ma progression** inclut ce journal et sa restauration fusionne les entrées en conservant les entrées locales existantes. La conservation durable peut être demandée dans les réglages. Le navigateur peut néanmoins effacer les données du site. Exporte régulièrement une copie hors du navigateur.
 
-Les jours de jeûne sont calculés à partir du calendrier islamique civil avec une correction réglable de deux jours. Vérifie les dates auprès de ta communauté. Les notifications facultatives fonctionnent lorsque Mon Deen est ouvert et si le navigateur les autorise. Elles ne sont pas garanties en arrière-plan.
+Les jours de jeûne utilisent par défaut Oumm al-Qura, avec le calendrier islamique civil comme autre choix et une correction réglable de −2 à +2 jours. Vérifie les dates auprès de ta communauté. Les notifications facultatives fonctionnent lorsque Mon Deen est ouvert et si le navigateur les autorise. Elles ne sont pas garanties en arrière-plan.
 
 - Vingt-sept leçons sourcées : fondements, noms d’Allah, pratique, écoles, salafiyya, Dalā’il al-Khayrāt et lecture de l’arabe.
 - Atelier de 99 noms avec sens français, translittération et suivi.

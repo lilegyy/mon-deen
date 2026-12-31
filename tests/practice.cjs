@@ -16,6 +16,13 @@ assert(summer.estimated.length>0);
 assert(summer.third>summer.sunset && summer.third<summer.nextFajr);
 assert.equal(core.hijri('2026-03-20').month,10);
 assert(core.fastTags('2026-03-20').includes('Jeûne interdit'));
+for(const [month,days] of [['2026-11',[23,24,25]],['2026-12',[22,23,24]]]) {
+  const actual=[];
+  for(let day=1;day<=30;day++) if(core.fastTags(month+'-'+String(day).padStart(2,'0')).includes('Jours blancs')) actual.push(day);
+  assert.deepEqual(actual,days,'Jours blancs '+month);
+}
+assert.equal(core.hijri('2026-11-23',0,'civil').day,12);
+assert.equal(core.hijri('2026-11-23',0,'umalqura').day,13);
 const polar=core.schedule('2026-06-21',{...settings,lat:89,lon:0,zone:'UTC'});
 assert.equal(polar.sunrise,null);
 assert.equal(polar.sunset,null);

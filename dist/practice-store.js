@@ -4,13 +4,14 @@
   const schools=['hanafi','maliki','shafii','hanbali'];
   const prayers=['fajr','dhuhr','asr','maghrib','isha'];
   const zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  const defaults=()=>({version:1, settings:{school:'hanafi',lat:48.8566,lon:2.3522,zone:'Europe/Paris',params:{...solar.presets.hanafi},hijriOffset:0},since:null,records:{},fasts:{},reminders:false,lastReminder:null});
+  const defaults=()=>({version:1, settings:{school:'hanafi',lat:48.8566,lon:2.3522,zone:'Europe/Paris',params:{...solar.presets.hanafi},hijriOffset:0,hijriCalendar:'umalqura'},since:null,records:{},fasts:{},reminders:false,lastReminder:null});
   const validKey=k=>typeof k==='string' && solar.validDate(k);
   const validZone=z=>{try {new Intl.DateTimeFormat('fr',{timeZone:z}).format();return typeof z==='string' && !!z;}catch{return false;}};
   function settingsValid(s) {
     if(!s || !schools.includes(s.school) || !Number.isFinite(s.lat) || Math.abs(s.lat)>90 || !Number.isFinite(s.lon) || Math.abs(s.lon)>180 || !validZone(s.zone) || !s.params) return false;
     const p=s.params;
-    return ['fajr','fast','isha','nightEnd'].every(k=>Number.isFinite(p[k]) && p[k]>=1 && p[k]<=30)
+    return (s.hijriCalendar===undefined || ['umalqura','civil'].includes(s.hijriCalendar))
+      && ['fajr','fast','isha','nightEnd'].every(k=>Number.isFinite(p[k]) && p[k]>=1 && p[k]<=30)
       && [1,2].includes(p.shadow) && Number.isFinite(p.noon) && p.noon>=0 && p.noon<=30
       && Number.isFinite(p.sunset) && p.sunset>=0 && p.sunset<=30
       && [1/3,0.5,2/3].includes(p.preferred) && Number.isInteger(s.hijriOffset) && Math.abs(s.hijriOffset)<=2;
@@ -18,6 +19,8 @@
   function validateBackup(raw) {
     if(!raw || raw.version!==1 || !settingsValid(raw.settings) || !raw.records || !raw.fasts || (raw.since!==null && !validKey(raw.since))) throw Error('Sauvegarde des pratiques invalide.');
     const result={version:1,settings:JSON.parse(JSON.stringify(raw.settings)),since:raw.since,records:{},fasts:{},reminders:raw.reminders===true,lastReminder:validKey(raw.lastReminder)?raw.lastReminder:null};
+    // Keep an existing manual correction relative to the old civil calendar.
+    if(!result.settings.hijriCalendar) result.settings.hijriCalendar=result.settings.hijriOffset===0?'umalqura':'civil';
     for(const [key,value] of Object.entries(raw.records)) {
       const [date,prayer,...rest]=key.split('/');
       if(!validKey(date) || !prayers.includes(prayer) || rest.length || !['owed','done','repaid','exempt'].includes(value)) throw Error('Une prière de la sauvegarde est invalide.');
