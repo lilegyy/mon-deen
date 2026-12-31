@@ -26,15 +26,16 @@
       const count=db.prayers.filter(p=>['done','repaid'].includes(s.records[d+'/'+p])).length;
       const owed=db.prayers.filter(p=>s.records[d+'/'+p]==='owed').length;
       const fast=s.fasts[d];
+      const tags=kind==='fasting'?c.fastTags(d,s.settings.hijriOffset,s.settings.hijriCalendar):[];
       const level=kind==='prayer'?count:(fast==='done'?5:0);
-      const entry=`<a href="${link(kind,d)}" data-p-date="${d}" class="practice-day level-${level} ${d===k?'chosen':''} ${owed&&kind==='prayer'?'has-owed':''}" title="${esc(dateLabel(d))} · ${kind==='prayer'?count+'/5':fast==='done'?'Jeûné':'Non coché'}" ${d===k?'aria-current="date"':''} aria-label="${esc(dateLabel(d))}"><span>${Number(d.slice(8))}</span></a>`;
+      const entry=`<a href="${link(kind,d)}" data-p-date="${d}" class="practice-day level-${level} ${d===k?'chosen':''} ${owed&&kind==='prayer'?'has-owed':''} ${tags.includes('Jours blancs')?'white-day':''}" title="${esc(dateLabel(d))} · ${esc(kind==='prayer'?count+'/5':tags.join(' · ')||'Aucun repère particulier')}" ${d===k?'aria-current="date"':''} aria-label="${esc(dateLabel(d)+(tags.length?' · '+tags.join(' · '):''))}"><span>${Number(d.slice(8))}</span></a>`;
       entries.push(entry);
       if(annual){const m=d.slice(0,7);(months[m]??=[]).push(entry);}
     }
     const offset=annual?0:(new Date(start+'T12:00:00Z').getUTCDay()+6)%7;
     return `<section class="practice-panel" data-p-calendar><div class="practice-heading"><h2>${annual?year:monthLabel(k)}</h2><div class="practice-actions"><a class="practice-button" data-p-period="${previous}" href="${link(kind,previous)}" aria-label="Période précédente">‹</a><a class="practice-button" data-p-period="${next}" href="${link(kind,next)}" aria-label="Période suivante">›</a><button class="practice-button" data-p-action="year">${annual?'Mois':'Année'}</button></div></div>
       ${annual?`<div class="year-months">${Object.entries(months).map(([m,days])=>`<div><h3>${monthLabel(m+'-01')}</h3><div class="practice-calendar mini-calendar">${days.join('')}</div></div>`).join('')}</div>`:`<div class="practice-calendar">${['L','M','M','J','V','S','D'].map(x=>`<span class="weekday">${x}</span>`).join('')+'<span></span>'.repeat(offset)}${entries.join('')}</div>`}
-      <p class="practice-muted">Vert · ${kind==='prayer'?'prières validées, de 1 à 5':'jeûne noté comme effectué'} · ${kind==='prayer'?'Point orange · rattrapage restant':'Les cases restent modifiables.'}</p></section>`;
+      <p class="practice-muted">Vert · ${kind==='prayer'?'prières validées, de 1 à 5':'jeûne noté comme effectué'} · ${kind==='prayer'?'Point orange · rattrapage restant':'Contour doré · jours blancs'}</p></section>`;
   }
   function minuteOf(ms,k,zone) {
     if(ms==null)return null;
@@ -83,9 +84,9 @@
       <p class="practice-warning">Garde une copie hors du navigateur pour protéger ton journal si les données du site sont effacées. <a href="#progress">Exporter une sauvegarde</a></p></section>`;
   }
   function fastingView(s,k,t) {
-    const z=s.settings.zone, offset=s.settings.hijriOffset, tags=c.fastTags(k,offset), h=c.hijri(k,offset);
+    const z=s.settings.zone, offset=s.settings.hijriOffset, base=s.settings.hijriCalendar, tags=c.fastTags(k,offset,base), h=c.hijri(k,offset,base);
     const upcoming=[];
-    for(let i=0;i<30;i++) {const d=c.addDays(today(s),i), tag=c.fastTags(d,offset); if(tag.length) upcoming.push([d,tag.join(' · ')]);}
+    for(let i=0;i<30;i++) {const d=c.addDays(today(s),i), tag=c.fastTags(d,offset,base); if(tag.length) upcoming.push([d,tag.join(' · ')]);}
     const status=s.fasts[k]||'';
     return `${calendar(k,'fasting',s,yearView)}<div class="practice-heading"><div><span class="eyebrow">${h.day}/${h.month}/${h.year} · Calendrier hégirien estimé</span><h2>${dateLabel(k)}</h2></div><a class="practice-button" href="#practiceSettings">Réglages</a></div>
       <div class="fast-times"><div><span>Arrêt prudent du repas</span><strong>${fmt(t.fast,z)}</strong><small>Repère à ${s.settings.params.fast}° avant l’aube</small></div><div><span>Rupture du jeûne</span><strong>${fmt(t.sunset,z)}</strong><small>Coucher du soleil</small></div></div>
@@ -114,7 +115,9 @@
       <label>Asr, longueur d’ombre supplémentaire<select name="shadow"><option value="1" ${p.shadow===1?'selected':''}>1 fois</option><option value="2" ${p.shadow===2?'selected':''}>2 fois</option></select></label>
       ${field('noon','Délai après midi solaire (min)',0,30)}${field('sunset','Délai de Maghrib après coucher (min)',0,30)}
       <label>Fin préférable indicative de Isha<select name="preferred">${[[1/3,'Premier tiers'],[0.5,'Milieu'],[2/3,'Deuxième tiers']].map(([n,l])=>`<option value="${n}" ${p.preferred===n?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label>Calendrier hégirien<select name="hijriCalendar"><option value="umalqura" ${v.hijriCalendar!=='civil'?'selected':''}>Oumm al-Qura</option><option value="civil" ${v.hijriCalendar==='civil'?'selected':''}>Islamique civil</option></select></label>
       <label>Correction du calendrier hégirien<select name="hijriOffset">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${v.hijriOffset===n?'selected':''}>${n} jour(s)</option>`).join('')}</select></label></div>
+      <p class="practice-muted">Oumm al-Qura est la référence par défaut. Ajuste la correction selon les annonces de ta communauté. Une correction de +1 avance la date hégirienne affichée d’un jour.</p>
       <p class="practice-warning">Les angles sont des approximations astronomiques. À haute latitude, le crépuscule est limité à une fraction de nuit égale à l’angle / 60 si nécessaire. Si le soleil ne se lève ou ne se couche pas, aucun horaire n’est inventé.</p>
       <button class="practice-button primary" type="submit">Enregistrer les réglages</button><p id="practice-message" role="status"></p></form>
       <section class="practice-panel"><h2>Conservation du journal</h2><p>Le suivi est enregistré dans la base durable du navigateur. Il peut être effacé si les données du site sont supprimées. Garde une copie exportée dans un endroit sûr.</p>
@@ -171,7 +174,7 @@
     if(e.target.id!=='practice-form')return;
     e.preventDefault();const f=new FormData(e.target), p={};
     for(const k of Object.keys(c.presets.hanafi))p[k]=Number(f.get(k));
-    const settings={school:f.get('school'),lat:Number(f.get('lat')),lon:Number(f.get('lon')),zone:String(f.get('zone')).trim(),params:p,hijriOffset:Number(f.get('hijriOffset'))};
+    const settings={school:f.get('school'),lat:Number(f.get('lat')),lon:Number(f.get('lon')),zone:String(f.get('zone')).trim(),params:p,hijriOffset:Number(f.get('hijriOffset')),hijriCalendar:f.get('hijriCalendar')};
     if(!db.settingsValid(settings)){document.querySelector('#practice-message').textContent='Vérifie les valeurs et le fuseau horaire.';return;}
     const ok=await update(s=>{s.settings=settings;});
     const msg=document.querySelector('#practice-message');if(msg&&ok)msg.textContent='Réglages enregistrés.';
@@ -258,7 +261,7 @@
     try {
       const s=await db.read();
       if(!s.reminders) return;
-      const d=today(s),tags=c.fastTags(d,s.settings.hijriOffset);
+      const d=today(s),tags=c.fastTags(d,s.settings.hijriOffset,s.settings.hijriCalendar);
       if(!tags.length || tags.includes('Jeûne interdit') || s.lastReminder===d) return;
       let claimed=false;
       await db.update(x=>{if(x.reminders && x.lastReminder!==d){x.lastReminder=d;claimed=true;}});

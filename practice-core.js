@@ -122,14 +122,23 @@
     }
     return {...t,nextFajr:endFajr,third,midnight,prayers};
   }
-  function hijri(key, offset=0) {
+  const hijriFormats={};
+  function hijri(key, offset=0, calendar='umalqura') {
     const date=new Date(Date.parse(key+'T12:00:00Z')+offset*DAY);
-    const parts=new Intl.DateTimeFormat('en-u-ca-islamic-civil',{timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date);
+    const options={timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'};
+    const base=calendar==='umalqura'?'umalqura':'civil';
+    if(!hijriFormats[base]) {
+      let formatter=new Intl.DateTimeFormat('en-u-ca-islamic-'+base,options);
+      if(!['islamic-umalqura','islamic-civil'].includes(formatter.resolvedOptions().calendar)) formatter=new Intl.DateTimeFormat('en-u-ca-islamic-civil',options);
+      hijriFormats[base]=formatter;
+    }
+    const formatter=hijriFormats[base];
+    const parts=formatter.formatToParts(date);
     const get=type=>Number(parts.find(p=>p.type===type)?.value);
     return {day:get('day'),month:get('month'),year:get('year')};
   }
-  function fastTags(key, offset=0) {
-    const h=hijri(key,offset), weekday=new Date(key+'T12:00:00Z').getUTCDay();
+  function fastTags(key, offset=0, calendar='umalqura') {
+    const h=hijri(key,offset,calendar), weekday=new Date(key+'T12:00:00Z').getUTCDay();
     if((h.month===10 && h.day===1)||(h.month===12 && h.day>=10 && h.day<=13)) return ['Jeûne interdit'];
     if(h.month===9) return ['Ramadan'];
     const tags=[];
