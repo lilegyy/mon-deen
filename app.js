@@ -202,27 +202,24 @@
         <div class="account-form">
           <span class="eyebrow">ESPACE PERSONNEL</span>
           <h1>${signup?'Créer un compte':'Se connecter'}</h1>
-          <p>Découvre l’apparence de ton futur espace personnel.</p>
-          <div class="account-switch" aria-label="Mode de démonstration">
+          <p>Retrouve ici ton espace personnel.</p>
+          <div class="account-switch" aria-label="Options de l’espace personnel">
             <button type="button" data-account-mode="login" aria-pressed="${!signup}">Connexion</button>
             <button type="button" data-account-mode="signup" aria-pressed="${signup}">Inscription</button>
           </div>
           ${signup?field('Prénom','Ton prénom','○'):''}
-          ${field('Adresse e-mail','exemple@email.com','✉')}
+          ${field('Adresse e-mail','Votre adresse e-mail','✉')}
           ${field('Mot de passe','••••••••','◇')}
-          <button type="button" class="account-submit" data-account-preview>${signup?'Créer mon compte':'Se connecter'} <span aria-hidden="true">→</span></button>
-          <p class="account-disclaimer" role="status">Aperçu visuel uniquement. Aucun identifiant n’est demandé ou enregistré.</p>
-          <a class="account-demo-link" href="./demo-sync.html">Tester les échanges fictifs →</a>
+          <button type="button" class="account-submit" disabled>${signup?'Créer mon compte':'Se connecter'} <span aria-hidden="true">→</span></button>
+          <p class="account-disclaimer">La connexion n’est pas activée. Aucun identifiant n’est demandé ou enregistré.</p>
         </div>
       </div>
-      <section id="peer-demo" class="peer-demo"></section>
     </section>`;
   }
   function render({ focus = true, resetDeck = false } = {}) {
     window.DEEN_WORKSHOP.cleanup();
     const parts = location.hash.replace(/^#/, '').split('/');
     const route = parts[0] || 'home';
-    if (route !== 'account') window.DEEN_PEER_DEMO?.stop();
     setActive(route);
     if (route === 'cards' && resetDeck) buildDeck();
     const views = { home, learn, cards, progress, sources, names, arabic, reading, account };
@@ -233,7 +230,6 @@
       return;
     }
     main.innerHTML = route === 'lesson' ? lesson(parts[1]) : (views[route] || home)();
-    if (route === 'account') window.DEEN_PEER_DEMO?.mount();
     if (route === 'arabic' || route === 'reading') window.DEEN_WORKSHOP.mount(() => render({focus:false}));
     if (focus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
   }
@@ -271,10 +267,6 @@
       accountMode = button.dataset.accountMode;
       render({focus:false});
       document.querySelector('[data-account-mode="'+accountMode+'"]')?.focus({preventScroll:true});
-      return;
-    }
-    if (button.matches('[data-account-preview]')) {
-      toast('Aperçu uniquement : la connexion n’est pas encore disponible.');
       return;
     }
     if (button.matches('[data-close]')) button.closest('dialog')?.close();
