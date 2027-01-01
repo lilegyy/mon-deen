@@ -41,3 +41,7 @@
 .account-toast.is-error{background:#a12d2d;color:#fff}
 .account-toast[hidden]{display:none}
 @media(max-width:740px){.account-toast{right:12px;bottom:calc(85px + env(safe-area-inset-bottom))}}
+.account-settings{grid-template-columns:1fr;max-width:520px;margin:0 auto;min-height:0}
+.account-field select{width:100%;border:0;background:transparent;color:inherit;font:inherit}
+.account-field option{background:var(--surface);color:var(--text)}
+.account-settings .account-back{margin:16px 0 0}
