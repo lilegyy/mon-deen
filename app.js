@@ -212,6 +212,7 @@
           ${field('Mot de passe','••••••••','◇')}
           <button type="button" class="account-submit" data-account-preview>${signup?'Créer mon compte':'Se connecter'} <span aria-hidden="true">→</span></button>
           <p class="account-disclaimer" role="status">Aperçu visuel uniquement. Aucun identifiant n’est demandé ou enregistré.</p>
+          <a class="account-demo-link" href="./demo-sync.html">Tester les échanges fictifs →</a>
         </div>
       </div>
     </section>`;
