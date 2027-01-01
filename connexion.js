@@ -180,7 +180,7 @@
         if (navigator.onLine === false) { fail(explain({ message: '' })); return; }
         say('Patiente…');
         const { data, error } = await withTimeout(signup ?
-            client.auth.signUp({ email: mail, password, options: { data: { first_name: name } } }) :
+            client.auth.signUp({ email: mail, password, options: { data: { first_name: name }, emailRedirectTo: location.origin + location.pathname + '?confirmation=1' } }) :
             client.auth.signInWithPassword({ email: mail, password }));
         if (error) { fail(explain(error)); return; }
         // Avec la confirmation par e-mail, Supabase masque un compte existant par une liste vide.

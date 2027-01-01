@@ -1,0 +1,21 @@
+.prayer-card{transition:transform .25s,box-shadow .25s,border-color .25s}
+.prayer-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px #65439426}
+.prayer-card:has([data-p-check]:checked){border-color:#4f9d78;box-shadow:inset 0 0 0 1px #4f9d7855}
+.prayer-controls input{transition:transform .2s cubic-bezier(.3,2,.5,1);accent-color:#4f9d78}
+.prayer-controls input:checked{transform:scale(1.2)}
+.prayer-card details[open] .prayer-details{animation:md-open .35s ease both}
+.practice-button,.practice-day{transition:transform .15s,filter .15s}
+.practice-button:active,.practice-day:active{transform:scale(.93)}
+.practice-day:hover{transform:scale(1.12)}
+.time-track i{animation:md-fill .8s ease both;transform-origin:left}
+.time-now{animation:md-pulse 1.8s ease-in-out infinite}
+.md-burst{position:fixed;left:50%;top:42%;z-index:60;pointer-events:none;width:96px;height:96px;margin:-48px;border-radius:50%;background:#4f9d78;color:#fff;font-size:52px;display:grid;place-items:center;animation:md-pop 1.1s ease forwards}
+.md-burst i{position:absolute;width:9px;height:9px;border-radius:50%;background:#d8a84e;animation:md-spark .9s ease-out forwards;transform:rotate(var(--a)) translateY(-40px)}
+.md-confirm{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#1e1530cc;padding:1.5rem}
+.md-confirm div{background:#fff;color:#2c2140;border-radius:24px;padding:2rem;max-width:360px;text-align:center;animation:md-open .45s ease both}
+@keyframes md-open{from{opacity:0;transform:translateY(-8px)}}
+@keyframes md-fill{from{transform:scaleX(0)}}
+@keyframes md-pulse{50%{box-shadow:0 0 0 4px #d18b3650}}
+@keyframes md-pop{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.1)}40%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes md-spark{to{opacity:0;transform:rotate(var(--a)) translateY(-90px) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.prayer-card,.prayer-card *,.time-row *,.md-confirm div,.practice-day{animation:none!important;transition:none!important}.md-burst{display:none}}
