@@ -71,6 +71,7 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); storageAvailable = true; }
     catch { storageAvailable = false; toast('Le navigateur ne permet pas la sauvegarde. Exporte ta progression pour la conserver.'); }
+    window.dispatchEvent(new Event('deen-progress-change'));
     updateSidebar();
   }
   function updateSidebar() {
@@ -182,9 +183,55 @@
   }
   function arabic() { return window.DEEN_WORKSHOP.writing(); }
   function reading() { return window.DEEN_WORKSHOP.reading(state.completed); }
+  function accountSettings(user) {
+    const meta = user.user_metadata || {};
+    const option = (value, label, current) => `<option value="${value}" ${current === value ? 'selected' : ''}>${label}</option>`;
+    return `<section class="account-page">
+      <a class="account-back" href="#home">← Retour à mon espace</a>
+      <div class="account-card account-settings"><div class="account-form">
+        <span class="eyebrow">MON COMPTE</span>
+        <h1>${meta.first_name ? 'Salam, ' + esc(meta.first_name) : 'Mes paramètres'}</h1>
+        <p>${esc(user.email)}</p>
+        <label class="account-field"><span>Prénom</span><div><input id="settings-firstname" type="text" maxlength="40" value="${esc(meta.first_name || '')}"></div></label>
+        <label class="account-field"><span>Je suis</span><div><select id="settings-gender">${option('', 'Non précisé', meta.gender || '')}${option('homme', 'Un homme', meta.gender)}${option('femme', 'Une femme', meta.gender)}</select></div></label>
+        <label class="account-field"><span>Mon école</span><div><select id="settings-school">${option('all', 'Comparer les quatre écoles', state.school)}${window.DEEN_SCHOOLS.map(s => option(s.id, esc(s.name || s.id), state.school)).join('')}</select></div></label>
+        <button type="button" class="account-submit" data-settings-save>Enregistrer</button>
+        <a class="account-back" href="#practiceSettings">Réglages des horaires de prière</a>
+        <p class="account-disclaimer account-sync" aria-live="polite"></p>
+        <button type="button" class="text-link" data-logout>Se déconnecter</button>
+      </div></div>
+    </section>`;
+  }
+  // Points d'accès utilisés par connexion.js.
+  window.DEEN_APP = {
+    getProgress: () => JSON.parse(JSON.stringify({ ...state, theme: document.documentElement.dataset.theme || 'light' })),
+    emptyProgress: () => ({ ...empty(), theme: 'light' }),
+    applyProgress(data) {
+      state = sanitize({ ...data, version: 1 });
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { storageAvailable = false; }
+      if (['light', 'dark'].includes(data.theme)) {
+        document.documentElement.dataset.theme = data.theme;
+        try { localStorage.setItem('mon-deen-theme', data.theme); } catch {}
+      }
+      updateSidebar();
+      // Ne redessine pas la page pendant une saisie.
+      if (!document.activeElement?.matches('input, textarea, select')) render({ focus: false });
+    },
+    async setSchool(school) {
+      const changed = school !== state.school;
+      state.school = school; save();
+      if (changed && school !== 'all') await window.DEEN_PRACTICE_STORE.update(s => {
+        s.settings.school = school;
+        s.settings.params = { ...window.DEEN_SOLAR.presets[school] };
+      });
+    },
+    refreshAccount() { if (location.hash === '#account') render({ focus: false }); }
+  };
   function account() {
+    const user = window.DEEN_ACCOUNT_USER;
+    if (user) return accountSettings(user);
     const signup = accountMode === 'signup';
-    const field = (label, placeholder, icon, type) => `<label class="account-field"><span>${label}</span><div><i aria-hidden="true">${icon}</i><input type="${type}" autocomplete="off" placeholder="${placeholder}"></div></label>`;
+    const field = (label, placeholder, icon, type) => `<label class="account-field"><span>${label}</span><div><i aria-hidden="true">${icon}</i><input type="${type}" ${type === 'text' ? 'id="account-firstname" maxlength="40" ' : ''}autocomplete="off" placeholder="${placeholder}"></div></label>`;
     return `<section class="account-page">
       <a class="account-back" href="#home">← Retour à mon espace</a>
       <div class="account-card">
@@ -285,6 +332,7 @@
       const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = theme;
       try { localStorage.setItem('mon-deen-theme', theme); } catch {}
+      window.dispatchEvent(new Event('deen-progress-change'));
       button.setAttribute('aria-label', theme === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre');
     }
     if (button.matches('[data-filter]')) { filter = button.dataset.filter; render({ focus: false }); }

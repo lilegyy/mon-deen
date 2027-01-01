@@ -11,8 +11,9 @@
     const client = configured && window.supabase ? window.supabase.createClient(URL_PROJET, CLE_PUBLIQUE) : null;
     let engine = null,
         userId = null,
-        email = '',
         message = '',
+        progress = null,
+        progressError = null,
         busy = false,
         toastTimer = null;
 
@@ -79,31 +80,52 @@
         notify(text);
     }
 
+    const firstName = user => (user?.user_metadata?.first_name || '').trim();
+
+    function paintAvatar() {
+        const avatar = document.querySelector('.avatar');
+        const user = window.DEEN_ACCOUNT_USER;
+        if (!avatar) return;
+        set(avatar, (Array.from(firstName(user))[0] || 'M').toUpperCase());
+        avatar.setAttribute('aria-label', user ? 'Ouvrir les paramètres du compte' : 'Ouvrir mon espace personnel');
+    }
+
+    function syncText() {
+        if (progressError) return 'Synchronisation impossible : ' + (navigator.onLine === false ? 'pas de connexion.' : progressError.message);
+        return message || 'Synchronisation…';
+    }
+
     function paint() {
+        set(main.querySelector('.account-sync'), syncText());
         const button = main.querySelector('.account-submit');
         if (!button) return;
         button.disabled = busy;
-        if (userId) {
-            set(button, 'Se déconnecter');
-            set(main.querySelector('.account-form h1'), 'Connecté');
-        }
-        main.querySelectorAll('.account-switch,.account-field,.email-format-message')
-            .forEach(el => { el.hidden = !!userId; });
+        if (main.querySelector('.account-settings')) { button.disabled = busy; return; }
         set(main.querySelector('.account-disclaimer'), !configured ? 'Synchronisation non configurée.' :
-            !client ? 'Connexion indisponible : rouvre l’application avec Internet.' :
-            userId ? email + ' · ' + (message || 'Synchronisation…') : message);
+            !client ? 'Connexion indisponible : rouvre l’application avec Internet.' : message);
     }
 
     function say(text) { message = text;
         paint(); }
 
-    function stop() { engine ?.stop();
-        engine = null;
+    function stop() {
+        engine?.stop();
+        progress?.stop();
+        engine = progress = null;
         userId = null;
-        email = ''; }
+        progressError = null;
+        window.DEEN_ACCOUNT_USER = null;
+    }
+
+    function showUser(user) {
+        const before = JSON.stringify([window.DEEN_ACCOUNT_USER?.id, window.DEEN_ACCOUNT_USER?.user_metadata]);
+        window.DEEN_ACCOUNT_USER = user;
+        paintAvatar();
+        if (before !== JSON.stringify([user?.id, user?.user_metadata])) window.DEEN_APP?.refreshAccount();
+    }
 
     function start(user) {
-        if (userId === user.id) return;
+        if (userId === user.id) { showUser(user); return; }
         stop();
         // La file locale appartient à un seul compte.
         const owner = localStorage.getItem(OWNER);
@@ -114,30 +136,51 @@
         }
         localStorage.setItem(OWNER, user.id);
         userId = user.id;
-        email = user.email || '';
         const transport = window.DEEN_SUPABASE_TRANSPORT.createSupabaseTransport(client, { userId });
         engine = window.DEEN_SYNC.createSync(window.DEEN_PRACTICE_STORE, transport, {
             onStatus: (status, error) => say(status === 'error' ? 'Erreur : ' + error.message : labels[status])
         });
         engine.start();
+        progress = window.DEEN_PROGRESS_SYNC.create(client, userId, window.DEEN_APP, error => { progressError = error;
+            paint(); });
+        progress.start();
+        showUser(user);
         paint();
     }
 
+    async function logout() {
+        stop();
+        message = '';
+        paintAvatar();
+        await client.auth.signOut();
+        location.reload();
+    }
+
+    async function saveSettings() {
+        const name = main.querySelector('#settings-firstname').value.trim();
+        const gender = main.querySelector('#settings-gender').value;
+        const school = main.querySelector('#settings-school').value;
+        if (!name) { notify('Indique ton prénom.', true); return; }
+        await window.DEEN_APP.setSchool(school);
+        const { data, error } = await withTimeout(client.auth.updateUser({ data: { first_name: name, gender } }));
+        if (error) { notify(explain(error), true); return; }
+        showUser(data.user);
+        notify('Paramètres enregistrés.');
+    }
+
     async function submit() {
-        if (userId) { stop();
-            message = '';
-            await client.auth.signOut();
-            location.reload(); return; }
         const mail = main.querySelector('#account-email').value.trim();
         const password = main.querySelector('input[type="password"]').value;
         const signup = main.querySelector('[data-account-mode="signup"]').getAttribute('aria-pressed') === 'true';
         if (!mail || !main.querySelector('#account-email').validity.valid) { fail('Saisis une adresse e-mail valide.'); return; }
+        const name = main.querySelector('#account-firstname')?.value.trim() || '';
+        if (signup && !name) { fail('Indique ton prénom.'); return; }
         if (!password) { fail('Saisis ton mot de passe.'); return; }
         if (signup && password.length < 8) { fail('Le mot de passe doit contenir au moins 8 caractères.'); return; }
         if (navigator.onLine === false) { fail(explain({ message: '' })); return; }
         say('Patiente…');
         const { data, error } = await withTimeout(signup ?
-            client.auth.signUp({ email: mail, password }) :
+            client.auth.signUp({ email: mail, password, options: { data: { first_name: name } } }) :
             client.auth.signInWithPassword({ email: mail, password }));
         if (error) { fail(explain(error)); return; }
         // Avec la confirmation par e-mail, Supabase masque un compte existant par une liste vide.
@@ -148,8 +191,9 @@
             fail('Cet appareil est déjà lié à un autre compte.');
             return;
         }
-        if (!signup) goHome('Bonjour !');
-        else goHome(data.session ? 'Bienvenue !' : 'Bienvenue ! Confirme ton e-mail avant de te connecter.');
+        const prenom = firstName(data.user) || name;
+        const hello = (signup ? 'Bienvenue' : 'Bonjour') + (prenom ? ' ' + prenom : '') + ' !';
+        goHome(signup && !data.session ? hello + ' Confirme ton e-mail avant de te connecter.' : hello);
     }
 
     function trySubmit() {
@@ -169,19 +213,29 @@
 
     main.addEventListener('click', e => {
         if (e.target.closest('[data-account-mode]')) message = '';
-        if (e.target.closest('.account-submit')) trySubmit();
+        if (e.target.closest('[data-logout]')) logout().catch(err => notify(explain(err), true));
+        else if (e.target.closest('[data-settings-save]')) {
+            if (busy) return;
+            busy = true;
+            paint();
+            saveSettings().catch(err => notify(explain(err), true)).finally(() => { busy = false;
+                paint(); });
+        } else if (e.target.closest('.account-submit')) trySubmit();
     });
     main.addEventListener('keydown', e => {
         if (e.key === 'Enter' && e.target.closest('.account-field input')) { e.preventDefault();
             trySubmit(); }
     });
     new MutationObserver(paint).observe(main, { childList: true, subtree: true });
-    client ?.auth.onAuthStateChange((event, session) => {
+    client?.auth.onAuthStateChange((event, session) => {
         // Différé : évite d’appeler Supabase depuis son propre rappel.
         setTimeout(() => { if (session) start(session.user);
             else { stop();
+                paintAvatar();
+                window.DEEN_APP?.refreshAccount();
                 paint(); } }, 0);
     });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) engine ?.flush(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { engine?.flush();
+            progress?.flush(); } });
     paint();
 })();
