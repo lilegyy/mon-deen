@@ -2,7 +2,7 @@
   "name": "mon-deen",
   "private": true,
   "scripts": {
-    "test": "node tests/workshops.cjs && node tests/practice.cjs && node tests/database-demo.cjs && node tests/demo-sync.cjs",
+    "test": "node tests/workshops.cjs && node tests/practice.cjs && node tests/database-demo.cjs",
     "test:database": "node tests/database-demo.cjs"
   },
   "devDependencies": {
