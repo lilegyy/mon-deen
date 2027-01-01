@@ -31,7 +31,7 @@ const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
 const dom=new JSDOM(html,{url:'https://example.test/mon-deen/#prayer',runScripts:'outside-only',pretendToBeVisual:true});
 const w=dom.window,d=w.document;
 w.indexedDB=indexedDB;w.scrollTo=()=>{};
-for(const name of ['practice-core.js','practice-store.js','practice.js'])w.eval(fs.readFileSync(path.join(__dirname,'../dist',name),'utf8'));
+for(const name of ['practice-core.js','sync-core.js','practice-store.js','practice.js'])w.eval(fs.readFileSync(path.join(__dirname,'../dist',name),'utf8'));
 const db=w.DEEN_PRACTICE_STORE;
 const sleep=()=>new Promise(r=>setTimeout(r,20));
 (async()=>{
@@ -65,6 +65,16 @@ const sleep=()=>new Promise(r=>setTimeout(r,20));
   await w.DEEN_PRACTICE.mount('practiceSettings');
   const school=d.querySelector('[name="school"]');school.value='maliki';school.dispatchEvent(new w.Event('change',{bubbles:true}));
   assert.equal(d.querySelector('[name="fajr"]').value,'18');
+  // Un conflit affiché peut être résolu depuis les réglages.
+  const conflictKey='prayer:2026-03-19/fajr';
+  await db.syncBootstrap();
+  const pending=(await db.syncState()).pending[conflictKey];
+  await db.syncReceive([{key:conflictKey,value:'done',sequence:pending.sequence}],undefined,true);
+  await sleep();
+  const remote=d.querySelector('[data-sync-choice="remote"]');assert(remote);
+  remote.click();await sleep();
+  assert.equal((await db.read()).records['2026-03-19/fajr'],'done');
+  assert.equal((await db.syncState()).conflicts[conflictKey],undefined);
   console.log('OK: calcul solaire, été, pôles, calendrier, journal durable, fusion et interface.');
   dom.window.close();
 })().catch(e=>{console.error(e);dom.window.close();process.exitCode=1;});

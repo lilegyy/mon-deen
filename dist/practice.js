@@ -14,6 +14,7 @@
     return `<section class="page-intro practice-intro"><span class="eyebrow">MON CARNET DE PRATIQUE</span><h1>${titles[route]}</h1>${nav(route)}</section><div id="practice-root" aria-live="polite"><p>Chargement du journal…</p></div>`;
   }
   let state,route,selected,displayedTimes,yearView=false,limit=50,token=0,busy=false,queue=Promise.resolve();
+  const conflictViews=new WeakMap();
   const link=(r,k)=>'#'+r+'/'+k;
   function calendar(k,kind,s,annual=false) {
     const year=k.slice(0,4), month=k.slice(0,7), first=month+'-01';
@@ -122,16 +123,30 @@
       <button class="practice-button primary" type="submit">Enregistrer les réglages</button><p id="practice-message" role="status"></p></form>
       <section class="practice-panel"><h2>Conservation du journal</h2><p>Le suivi est enregistré dans la base durable du navigateur. Il peut être effacé si les données du site sont supprimées. Garde une copie exportée dans un endroit sûr.</p>
       <button class="practice-button" data-p-action="persist">Demander la conservation durable</button> <a class="practice-button" href="#progress">Sauvegarder / restaurer</a></section>
+      <section class="practice-panel" id="sync-review-panel" hidden aria-live="polite"></section>
       <section class="practice-panel"><h2>Repères et sources</h2><p>Les préréglages sont des conventions de calcul modifiables. Les écoles décrivent des phénomènes du ciel et des limites qui peuvent varier selon les avis. Les temps de nécessité et les exceptions demandent un avis qualifié.</p>
       <p><a href="https://seekersguidance.org/answers/hanafi-fiqh/what-are-the-times-for-each-prayer-that-a-prayer-is-valid-in/">Temps hanafites</a> · <a href="https://seekersguidance.org/answers/prayer-shafii-fiqh/when-does-the-time-for-isha-end/">Isha chaféite</a> · <a href="https://seekersguidance.org/answers/maliki-fiqh/what-are-the-valid-excuses-to-delay-the-prayer-until-the-necessary-time-in-the-maliki-school/">Temps de nécessité malikites</a> · <a href="https://www.wifaqululama.co.uk/salahtimes/">Calcul du crépuscule</a></p></section>`;
   }
   function draw() {
     const el=document.querySelector('#practice-root'); if(!el||!state)return;
-    if(route==='practiceSettings') {el.innerHTML=settingsView(state);return;}
+    if(route==='practiceSettings') {el.innerHTML=settingsView(state);showConflicts();return;}
     const opened=[...el.querySelectorAll('details[open][data-prayer-detail]')].map(x=>x.dataset.prayerDetail);
     const t=c.schedule(selected,state.settings);displayedTimes=t;
     el.innerHTML=(route==='prayer'?prayerView:fastingView)(state,selected,t);
     for(const id of opened) {const detail=el.querySelector('[data-prayer-detail="'+id+'"]');if(detail)detail.open=true;}
+  }
+  async function showConflicts() {
+    const panel=document.querySelector('#sync-review-panel');if(!panel)return;
+    try {
+      const meta=await db.syncState();if(!panel.isConnected)return;
+      const entries=Object.entries(meta.conflicts);
+      if(!entries.length){panel.hidden=true;return;}
+      conflictViews.set(panel,meta);
+      const label=value=>value==null?'Absent / supprimé':typeof value==='object'?JSON.stringify(value,null,2):String(value);
+      panel.innerHTML=`<h2>Modifications à départager</h2><p>Deux versions diffèrent. Choisis celle à conserver pour chaque élément.</p>`+
+        entries.map(([key,conflict])=>`<div class="debt-row"><div><strong>${esc(key)}</strong><p>Sur cet appareil</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(label(meta.pending[key]?.value))}</pre><p>Version distante</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(label(conflict.remote))}</pre></div><div class="practice-actions"><button class="practice-button" data-sync-choice="local" data-sync-key="${esc(key)}">Garder ici</button><button class="practice-button" data-sync-choice="remote" data-sync-key="${esc(key)}">Garder la distante</button></div></div>`).join('');
+      panel.hidden=false;
+    } catch {if(panel.isConnected){panel.hidden=false;panel.textContent='Impossible de lire les modifications à départager.';}}
   }
   async function mount(r,k) {
     const id=++token; route=r;yearView=false;limit=50;
@@ -180,6 +195,16 @@
     const msg=document.querySelector('#practice-message');if(msg&&ok)msg.textContent='Réglages enregistrés.';
   });
   document.addEventListener('click',e=>{
+    const choice=e.target.closest('[data-sync-choice]');
+    if(choice && choice.closest('#sync-review-panel')) {
+      const panel=choice.closest('#sync-review-panel'), view=conflictViews.get(panel), key=choice.dataset.syncKey;
+      if(!view?.pending[key] || !view.conflicts[key]) {showConflicts();return;}
+      choice.disabled=true;
+      db.syncResolve(key,choice.dataset.syncChoice,{sequence:view.pending[key].sequence,remote:view.conflicts[key].remote}).then(async()=>{
+        state=await db.read();if(route==='practiceSettings') {if(key==='settings:preferences') draw();else showConflicts();}
+      }).catch(()=>{choice.disabled=false;showConflicts().then(()=>{if(panel.isConnected)panel.insertAdjacentHTML('afterbegin','<p>Les versions ont pu changer. Vérifie-les avant de réessayer.</p>');});});
+      return;
+    }
     const dateLink=e.target.closest('a[data-p-date],a[data-p-period]');
     if(dateLink && !e.defaultPrevented && e.button===0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
@@ -256,6 +281,8 @@
     } catch { /* The next visible action will report a storage failure. */ }
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+  root.addEventListener('deen-remote-change',refresh);
+  root.addEventListener('deen-sync-review-change',()=>{if(route==='practiceSettings')showConflicts();});
   async function remind() {
     if(!root.indexedDB || !('Notification' in root) || Notification.permission!=='granted') return;
     try {

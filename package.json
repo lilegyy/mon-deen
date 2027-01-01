@@ -2,8 +2,10 @@
   "name": "mon-deen",
   "private": true,
   "scripts": {
-    "test": "node tests/workshops.cjs && node tests/practice.cjs && node tests/database-demo.cjs",
-    "test:database": "node tests/database-demo.cjs"
+    "test": "node tests/workshops.cjs && node tests/practice.cjs && node tests/database-demo.cjs && node tests/sync.cjs && node tests/supabase-transport.cjs",
+    "test:database": "node tests/database-demo.cjs",
+    "test:sync": "node tests/sync.cjs",
+    "test:transport": "node tests/supabase-transport.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
