@@ -184,7 +184,7 @@
   function reading() { return window.DEEN_WORKSHOP.reading(state.completed); }
   function account() {
     const signup = accountMode === 'signup';
-    const field = (label, placeholder, icon) => `<div class="account-field"><span>${label}</span><div aria-hidden="true"><i>${icon}</i>${placeholder}</div></div>`;
+    const field = (label, placeholder, icon, type) => `<label class="account-field"><span>${label}</span><div><i aria-hidden="true">${icon}</i><input type="${type}" autocomplete="off" placeholder="${placeholder}"></div></label>`;
     return `<section class="account-page">
       <a class="account-back" href="#home">← Retour à mon espace</a>
       <div class="account-card">
@@ -207,11 +207,12 @@
             <button type="button" data-account-mode="login" aria-pressed="${!signup}">Connexion</button>
             <button type="button" data-account-mode="signup" aria-pressed="${signup}">Inscription</button>
           </div>
-          ${signup?field('Prénom','Ton prénom','○'):''}
-          ${field('Adresse e-mail','Votre adresse e-mail','✉')}
-          ${field('Mot de passe','••••••••','◇')}
+          ${signup?field('Prénom','Ton prénom','○','text'):''}
+          <label class="account-field"><span>Adresse e-mail</span><div><i aria-hidden="true">✉</i><input id="account-email" type="email" autocomplete="off" placeholder="texte@exemple.fr" aria-describedby="email-format-message"></div></label>
+          <p id="email-format-message" class="email-format-message" aria-live="polite">Saisis une adresse pour vérifier son format.</p>
+          ${field('Mot de passe','••••••••','◇','password')}
           <button type="button" class="account-submit" disabled>${signup?'Créer mon compte':'Se connecter'} <span aria-hidden="true">→</span></button>
-          <p class="account-disclaimer">La connexion n’est pas activée. Aucun identifiant n’est demandé ou enregistré.</p>
+          <p class="account-disclaimer">Aperçu uniquement. Les champs ne sont ni envoyés ni enregistrés par Mon Deen.</p>
         </div>
       </div>
     </section>`;
@@ -260,6 +261,15 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('Ta copie de sauvegarde a été préparée.');
   }
+  document.addEventListener('input', e => {
+    if (!e.target.matches('#account-email')) return;
+    const input=e.target, value=input.value.trim();
+    const valid=!!value && input.validity.valid && /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(value);
+    const message=document.querySelector('#email-format-message');
+    input.setAttribute('aria-invalid',String(!!value && !valid));
+    message.dataset.valid=String(valid);
+    message.textContent=!value?'Saisis une adresse pour vérifier son format.':valid?'Format correct. L’existence de cette boîte reste à confirmer.':'Format attendu · texte@exemple.fr';
+  });
   document.addEventListener('click', e => {
     const button = e.target.closest('button, a, [data-close]');
     if (!button) return;
