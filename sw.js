@@ -1,7 +1,7 @@
-const VERSION = 'mon-deen-v15';
+const VERSION = 'mon-deen-v16';
 const BASE = new URL('./', self.location.href).href;
 const ASSETS = [
-  './', 'index.html', 'style.css', 'app.js?v=14', 'account.css?v=14', 'content.js', 'names.js', 'arabic.js', 'curriculum.js', 'dalail.js', 'reading.js', 'letter-audio.js', 'articulation.js', 'arabic-workshop.js', 'modules.css', 'workshop.css', 'manifest.json', 'practice-core.js?v=10', 'sync-core.js?v=15', 'practice-store.js?v=15', 'sync.js?v=15', 'practice.js?v=15', 'practice.css?v=10',
+  './', 'index.html', 'style.css', 'app.js?v=16', 'account.css?v=16', 'content.js', 'names.js', 'arabic.js', 'curriculum.js', 'dalail.js', 'reading.js', 'letter-audio.js', 'articulation.js', 'arabic-workshop.js', 'modules.css', 'workshop.css', 'manifest.json', 'practice-core.js?v=10', 'sync-core.js?v=15', 'practice-store.js?v=15', 'sync.js?v=15', 'practice.js?v=15', 'practice.css?v=10',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/apple-touch-icon.png',
   'assets/fonts/fonts.css', 'assets/fonts/dm-0.woff2', 'assets/fonts/dm-1.woff2',
   'assets/fonts/dm-2.woff2', 'assets/fonts/dm-3.woff2', 'assets/fonts/NotoNaskhArabic.ttf'
