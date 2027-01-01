@@ -20,6 +20,7 @@
   let deferredInstall = null;
   let nameFilter = 'all';
   let nameQuery = '';
+  let accountMode = 'login';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ids = new Set(lessons.map(l => l.id));
   const cardIds = new Set(allCards.map(c => c.id));
@@ -83,7 +84,7 @@
       a.classList.toggle('active', active);
       if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    const labels = { home: 'Mon espace', learn: 'Mon parcours', lesson: 'Mon parcours', names: 'Les 99 noms', arabic: 'L’atelier d’écriture', reading: 'Lire le Coran', cards: 'Mes révisions', progress: 'Ma progression', sources: 'Sources & repères', prayer:'Mes prières', fasting:'Mon jeûne', practiceSettings:'Réglages des horaires' };
+    const labels = { home: 'Mon espace', learn: 'Mon parcours', lesson: 'Mon parcours', names: 'Les 99 noms', arabic: 'L’atelier d’écriture', reading: 'Lire le Coran', cards: 'Mes révisions', progress: 'Ma progression', sources: 'Sources & repères', prayer:'Mes prières', fasting:'Mon jeûne', practiceSettings:'Réglages des horaires', account:'Espace personnel' };
     const breadcrumb = document.querySelector('#breadcrumb');
     if (breadcrumb) breadcrumb.textContent = labels[route] || labels.home;
     document.title = `${labels[route] || labels.home} · Mon Deen`;
@@ -181,13 +182,47 @@
   }
   function arabic() { return window.DEEN_WORKSHOP.writing(); }
   function reading() { return window.DEEN_WORKSHOP.reading(state.completed); }
+  function account() {
+    const signup = accountMode === 'signup';
+    const field = (label, placeholder, icon) => `<div class="account-field"><span>${label}</span><div aria-hidden="true"><i>${icon}</i>${placeholder}</div></div>`;
+    return `<section class="account-page">
+      <a class="account-back" href="#home">← Retour à mon espace</a>
+      <div class="account-card">
+        <div class="account-art">
+          <div class="account-pattern" aria-hidden="true"></div>
+          <svg class="account-arch" viewBox="0 0 240 300" aria-hidden="true">
+            <path d="M22 298V132C22 75 78 35 120 12c42 23 98 63 98 120v166"/>
+            <path d="M37 298V135c0-48 43-82 83-106 40 24 83 58 83 106v163"/>
+            <path d="M53 298V140c0-41 35-71 67-91 32 20 67 50 67 91v158"/>
+            <path d="M120 85l7 16 17 2-13 12 4 17-15-9-15 9 4-17-13-12 17-2z"/>
+            <path d="M79 194c18-5 30 0 41 10 11-10 23-15 41-10v36c-18-5-30-1-41 8-11-9-23-13-41-8zM120 204v34"/>
+          </svg>
+          <div class="account-art-copy"><span>MON DEEN</span><h2>Ton carnet personnel</h2><p>Un espace pour retrouver ton parcours et tes repères.</p></div>
+        </div>
+        <div class="account-form">
+          <span class="eyebrow">ESPACE PERSONNEL</span>
+          <h1>${signup?'Créer un compte':'Se connecter'}</h1>
+          <p>Découvre l’apparence de ton futur espace personnel.</p>
+          <div class="account-switch" aria-label="Mode de démonstration">
+            <button type="button" data-account-mode="login" aria-pressed="${!signup}">Connexion</button>
+            <button type="button" data-account-mode="signup" aria-pressed="${signup}">Inscription</button>
+          </div>
+          ${signup?field('Prénom','Ton prénom','○'):''}
+          ${field('Adresse e-mail','exemple@email.com','✉')}
+          ${field('Mot de passe','••••••••','◇')}
+          <button type="button" class="account-submit" data-account-preview>${signup?'Créer mon compte':'Se connecter'} <span aria-hidden="true">→</span></button>
+          <p class="account-disclaimer" role="status">Aperçu visuel uniquement. Aucun identifiant n’est demandé ou enregistré.</p>
+        </div>
+      </div>
+    </section>`;
+  }
   function render({ focus = true, resetDeck = false } = {}) {
     window.DEEN_WORKSHOP.cleanup();
     const parts = location.hash.replace(/^#/, '').split('/');
     const route = parts[0] || 'home';
     setActive(route);
     if (route === 'cards' && resetDeck) buildDeck();
-    const views = { home, learn, cards, progress, sources, names, arabic, reading };
+    const views = { home, learn, cards, progress, sources, names, arabic, reading, account };
     if (['prayer','fasting','practiceSettings'].includes(route)) {
       main.innerHTML = window.DEEN_PRACTICE.shell(route);
       window.DEEN_PRACTICE.mount(route, parts[1]);
@@ -228,6 +263,16 @@
   document.addEventListener('click', e => {
     const button = e.target.closest('button, a, [data-close]');
     if (!button) return;
+    if (button.matches('[data-account-mode]')) {
+      accountMode = button.dataset.accountMode;
+      render({focus:false});
+      document.querySelector('[data-account-mode="'+accountMode+'"]')?.focus({preventScroll:true});
+      return;
+    }
+    if (button.matches('[data-account-preview]')) {
+      toast('Aperçu uniquement : la connexion n’est pas encore disponible.');
+      return;
+    }
     if (button.matches('[data-close]')) button.closest('dialog')?.close();
     if (button.matches('#search-toggle')) openSearch();
     if (button.matches('#theme-toggle')) {

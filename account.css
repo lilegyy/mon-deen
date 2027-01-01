@@ -1,0 +1,36 @@
+.top-actions .avatar{transition:background .18s,box-shadow .18s;cursor:pointer}
+.top-actions .avatar:hover,.top-actions .avatar:focus-visible{background:var(--accent);color:var(--surface);box-shadow:0 0 0 4px var(--accent-soft)}
+.account-page{max-width:980px;margin:0 auto}
+.account-back{display:inline-block;font-size:12px;color:var(--accent);margin-bottom:20px;text-decoration:underline;text-underline-offset:4px}
+.account-card{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);min-height:520px}
+.account-art{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:35px 24px;color:#f8efdc;background:linear-gradient(155deg,#39235d,#654590 58%,#412966)}
+.account-pattern{position:absolute;inset:0;z-index:-1;opacity:.24;background-image:repeating-linear-gradient(45deg,transparent 0 25px,#ddc28b55 26px 27px,transparent 28px 52px),repeating-linear-gradient(-45deg,transparent 0 25px,#ddc28b55 26px 27px,transparent 28px 52px);mask-image:linear-gradient(#000,transparent 85%)}
+.account-arch{position:absolute;top:7%;left:50%;transform:translateX(-50%);width:min(68%,240px);height:57%;fill:none;stroke:#e6cc94;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 15px #e6cc9430)}
+.account-art-copy{position:relative;margin-top:220px}
+.account-art-copy span,.account-form .eyebrow{font-size:10px;font-weight:700;letter-spacing:1.8px}
+.account-art-copy span{color:#e6cc94}
+.account-art-copy h2{color:#fff3dc;font-size:30px;margin:9px 0}
+.account-art-copy p{color:#e6d9ee;font-size:13px;line-height:1.65;margin:0;max-width:270px}
+.account-form{display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:clamp(24px,4vw,48px)}
+.account-form h1{font-size:clamp(32px,3vw,43px);margin:0 0 8px}
+.account-form>p:not(.account-disclaimer){color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 22px}
+.account-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:var(--surface-alt);border-radius:12px;gap:4px;margin-bottom:22px}
+.account-switch button{border:0;background:transparent;padding:9px 6px;border-radius:9px;font-size:13px;color:var(--muted)}
+.account-switch button[aria-pressed=true]{background:var(--surface);color:var(--accent);box-shadow:0 1px 5px #34234c19;font-weight:700}
+.account-field{margin:0 0 15px;font-size:12px;font-weight:600}
+.account-field>span{display:block;margin-bottom:6px}
+.account-field>div{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;min-height:44px;padding:8px 13px;font-size:14px;font-weight:400}
+.account-field i{font-style:normal;color:var(--accent);width:18px;text-align:center}
+.account-submit{display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:11px;background:var(--accent);color:var(--surface);padding:12px 16px;font-weight:700;margin-top:3px}
+.account-submit:hover{filter:brightness(.93)}
+.account-disclaimer{font-size:11px;color:var(--muted);line-height:1.55;margin:13px 0 0}
+@media(max-width:740px){
+  .top-actions .avatar{display:grid;width:32px;height:32px;margin-left:4px;flex-shrink:0}
+  .account-card{grid-template-columns:1fr;min-height:0}
+  .account-art{min-height:175px;align-items:flex-start;text-align:left;padding:22px}
+  .account-arch{width:100px;height:135px;left:auto;right:12px;top:12px;transform:none;opacity:.8}
+  .account-art-copy{margin:0;max-width:65%}
+  .account-art-copy h2{font-size:23px}
+  .account-art-copy p{font-size:11px}
+  .account-form{padding:24px}
+}
