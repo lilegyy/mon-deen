@@ -37,3 +37,7 @@
   .account-art-copy p{font-size:11px}
   .account-form{padding:24px}
 }
+.account-toast{position:fixed;right:20px;bottom:20px;z-index:110;max-width:min(360px,calc(100vw - 40px));padding:13px 18px;border-radius:10px;background:var(--accent);color:var(--surface);box-shadow:var(--shadow);font-size:13px;line-height:1.5}
+.account-toast.is-error{background:#a12d2d;color:#fff}
+.account-toast[hidden]{display:none}
+@media(max-width:740px){.account-toast{right:12px;bottom:calc(85px + env(safe-area-inset-bottom))}}
