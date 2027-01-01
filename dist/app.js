@@ -215,12 +215,14 @@
           <a class="account-demo-link" href="./demo-sync.html">Tester les échanges fictifs →</a>
         </div>
       </div>
+      <section id="peer-demo" class="peer-demo"></section>
     </section>`;
   }
   function render({ focus = true, resetDeck = false } = {}) {
     window.DEEN_WORKSHOP.cleanup();
     const parts = location.hash.replace(/^#/, '').split('/');
     const route = parts[0] || 'home';
+    if (route !== 'account') window.DEEN_PEER_DEMO?.stop();
     setActive(route);
     if (route === 'cards' && resetDeck) buildDeck();
     const views = { home, learn, cards, progress, sources, names, arabic, reading, account };
@@ -231,6 +233,7 @@
       return;
     }
     main.innerHTML = route === 'lesson' ? lesson(parts[1]) : (views[route] || home)();
+    if (route === 'account') window.DEEN_PEER_DEMO?.mount();
     if (route === 'arabic' || route === 'reading') window.DEEN_WORKSHOP.mount(() => render({focus:false}));
     if (focus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
   }
