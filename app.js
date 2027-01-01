@@ -212,7 +212,7 @@
           <p id="email-format-message" class="email-format-message" aria-live="polite">Saisis une adresse pour vérifier son format.</p>
           ${field('Mot de passe','••••••••','◇','password')}
           <button type="button" class="account-submit" disabled>${signup?'Créer mon compte':'Se connecter'} <span aria-hidden="true">→</span></button>
-          <p class="account-disclaimer">Aperçu uniquement. Les champs ne sont ni envoyés ni enregistrés par Mon Deen.</p>
+          <p class="account-disclaimer"></p>
         </div>
       </div>
     </section>`;
